@@ -82,6 +82,10 @@
       "destination": "https://i.codexaeternum.tech/vercel/api/batch"
     },
     {
+      "source": "/_i/v1/events",
+      "destination": "https://i.codexaeternum.tech/vercel/v1/events"
+    },
+    {
       "source": "/_i/v1/replay",
       "destination": "https://i.codexaeternum.tech/vercel/v1/replay"
     }
