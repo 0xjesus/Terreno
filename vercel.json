@@ -1,17 +1,89 @@
 {
   "trailingSlash": false,
   "headers": [
-    {"source": "/(.*)", "headers": [
-      {"key": "X-Content-Type-Options", "value": "nosniff"},
-      {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
-      {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()"},
-      {"key": "X-Frame-Options", "value": "SAMEORIGIN"}
-    ]},
-    {"source": "/assets/(.*)", "headers": [
-      {"key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400"}
-    ]},
-    {"source": "/sitemap.xml", "headers": [
-      {"key": "Content-Type", "value": "application/xml; charset=utf-8"}
-    ]}
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://*.googletagmanager.com https://connect.facebook.net https://tagassistant.google.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://connect.facebook.net https://www.facebook.com https://tagassistant.google.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://www.google.com.mx https://www.facebook.com https://ssl.gstatic.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://tagassistant.google.com https://www.googletagmanager.com; font-src 'self' https://fonts.gstatic.com; media-src 'self'; frame-src https://www.googletagmanager.com https://tagassistant.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/_i/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/js/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/_i/t.js",
+      "destination": "https://i.codexaeternum.tech/vercel/t.js"
+    },
+    {
+      "source": "/_i/r.js",
+      "destination": "https://i.codexaeternum.tech/vercel/r.js"
+    },
+    {
+      "source": "/_i/api/send",
+      "destination": "https://i.codexaeternum.tech/vercel/api/send"
+    },
+    {
+      "source": "/_i/api/batch",
+      "destination": "https://i.codexaeternum.tech/vercel/api/batch"
+    },
+    {
+      "source": "/_i/v1/replay",
+      "destination": "https://i.codexaeternum.tech/vercel/v1/replay"
+    }
   ]
 }

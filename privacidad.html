@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aviso de privacidad | Lote Chiapa</title>
+<meta name="description" content="Aviso de privacidad del sitio terreno.todocdmx.com: qué datos se reciben, para qué y cómo negarte a la medición.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://terreno.todocdmx.com/privacidad">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0E1B29">
+<script src="assets/js/medicion.js"></script>
+<style>
+:root{--ink:#0E1B29;--gold:#B39054;--paper:#FBF8F2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+a{color:#7A5D2A}
+h1{font-size:32px;line-height:1.2;margin:8px 0 6px}
+h2{font-size:21px;margin:32px 0 8px}
+.fecha{color:#5b6672;margin:0 0 28px}
+.volver{display:inline-block;margin-bottom:12px;text-decoration:none}
+ul{padding-left:22px}
+button{font:inherit;font-weight:600;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid var(--gold);background:var(--gold);color:var(--ink)}
+.estado{font-weight:600}
+.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:560px;margin:0 auto;background:#0E1B29;color:#fff;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:15px}
+.consent[hidden]{display:none}
+.consent p{margin:0 0 12px}
+.consent a{color:#E6CF9F}
+.consent-btns{display:flex;gap:10px}
+.consent .no{background:transparent;color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <a class="volver" href="/">← Volver al terreno</a>
+  <h1>Aviso de privacidad</h1>
+  <p class="fecha">Versión del 7 de diciembre de 2026.</p>
+
+  <h2>Quién es responsable</h2>
+  <p>Lote Chiapa, responsable del sitio terreno.todocdmx.com, que ofrece en venta o renta el terreno de Calle 9 Poniente esquina 13 Sur, Rafael Lara Grajales, Puebla. Contacto para cualquier tema de privacidad: <a href="mailto:terreno@todocdmx.com">terreno@todocdmx.com</a>.</p>
+
+  <h2>Qué datos recibimos y para qué</h2>
+  <ul>
+    <li><strong>Si nos escribes por WhatsApp, llamas o mandas correo:</strong> tu nombre, tu número o correo y lo que nos cuentes de tu proyecto. Los usamos solo para responderte, mandarte condiciones y agendar una visita. El formulario de esta página no se envía a ningún servidor: solo arma el mensaje y abre WhatsApp en tu teléfono.</li>
+    <li><strong>Medición propia de visitas:</strong> contamos visitas, páginas, clics, hasta dónde bajas, errores y tiempos de carga con Insightfy, una herramienta propia alojada en un servidor de DigitalOcean. No usa cookies y no guarda tu dirección IP: con ella solo se calcula el país y la ciudad aproximada en el momento. Puede guardar una grabación de cómo se usó la página; lo que escribes en los campos nunca se graba. Estos datos se conservan hasta 13 meses.</li>
+    <li><strong>Google Analytics 4 (por Google Tag Manager) y el píxel de Meta:</strong> solo si aceptas en el aviso de medición. Usan cookies para saber de dónde llegaste (por ejemplo, un anuncio) y si después nos contactaste, para medir y mejorar nuestros anuncios. También podemos avisarle a Meta desde nuestro servidor que hubo un contacto, con el mismo identificador del evento y tu IP y navegador, sin tu nombre ni tu número. Google y Meta tratan esos datos según sus propias políticas.</li>
+  </ul>
+  <p>No vendemos tus datos ni los compartimos con nadie más.</p>
+
+  <h2>Cómo negarte a la medición</h2>
+  <ul>
+    <li>Rechaza en el aviso de medición y no se activan Google Analytics ni el píxel de Meta.</li>
+    <li>Si tu navegador manda la señal de no rastrear (Do Not Track) o de control global de privacidad (Global Privacy Control), no medimos nada, ni siquiera con la herramienta propia.</li>
+  </ul>
+  <p class="estado" id="estado-consentimiento"></p>
+  <p><button type="button" data-cambiar-consentimiento>Cambiar mi elección</button></p>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir acceso, corrección, cancelación u oposición al uso de tus datos (derechos ARCO) o retirar tu consentimiento escribiendo a <a href="mailto:terreno@todocdmx.com">terreno@todocdmx.com</a>. Te respondemos en un máximo de 20 días hábiles.</p>
+
+  <h2>Cambios a este aviso</h2>
+  <p>Si cambiamos este aviso, publicaremos la versión nueva en esta página con su fecha.</p>
+</main>
+<div class="consent" id="consentimiento" role="region" aria-label="Aviso de medición" hidden>
+  <p>Usamos Google Analytics y el píxel de Meta para saber de dónde llegan las visitas y medir nuestros anuncios. Solo se activan si aceptas. Aparte contamos visitas con una herramienta propia, sin cookies y sin guardar tu IP.</p>
+  <div class="consent-btns">
+    <button type="button" class="si" data-consentimiento="si">Aceptar</button>
+    <button type="button" class="no" data-consentimiento="no">Rechazar</button>
+  </div>
+</div>
+</body>
+</html>

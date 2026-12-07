@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /_render/
+Disallow: /_i/
+Disallow: /api/
 
 Sitemap: https://terreno.todocdmx.com/sitemap.xml
