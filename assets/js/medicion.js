@@ -88,7 +88,8 @@
     function grabador() {
       if (listo) return; listo = true;
       ['pointerdown', 'scroll', 'keydown'].forEach(function (ev) { removeEventListener(ev, grabador); });
-      cargarScript('/_i/r.js', comun);
+      /* la grabación tapa todo el texto y lo que se escribe (el aviso de privacidad lo promete) */
+      cargarScript('/_i/r.js', Object.assign({ 'data-mask-text': 'true' }, comun));
     }
     ['pointerdown', 'scroll', 'keydown'].forEach(function (ev) { addEventListener(ev, grabador, { passive: true, once: true }); });
     setTimeout(grabador, 6000);
