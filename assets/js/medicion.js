@@ -1,10 +1,13 @@
 /* Medición de terreno.todocdmx.com
  *
- * - Insightfy (medición propia, sin cookies; la IP no se guarda): cuenta visitas, clics, hasta dónde se
- *   baja, errores y tiempos de carga. Se sirve desde /_i/ de este mismo dominio. No mide nada si el
- *   navegador pide no ser rastreado (Do Not Track o Global Privacy Control).
- * - Google Tag Manager (GA4 y píxel de Meta): solo se carga si la persona acepta en el aviso de
- *   consentimiento. Con GPC o DNT no se muestra el aviso y no se carga.
+ * Con GPC o Do Not Track no se carga nada ni se muestra el aviso. Si no:
+ * - Sin aceptar: Insightfy cuenta la visita en modo anónimo (data-anonymous): visitas, clics con su
+ *   posición, hasta dónde se baja, errores, tiempos de carga y de dónde llegó, sin cookies ni nada
+ *   guardado en el navegador; el servidor recorta la IP y el visitante cambia cada día. Google Tag
+ *   Manager carga con todo negado (modo de consentimiento): GA4 manda solo pings sin cookies y las
+ *   etiquetas de Meta no corren (exigen ad_storage en GTM). Sin grabación ni API de conversiones.
+ * - Aceptando: Insightfy completo con grabación (texto tapado), GA4 con cookies, píxel de Meta y API
+ *   de conversiones; el origen de la visita se guarda 30 días.
  * - Ningún evento lleva lo que la persona escribe en el formulario: solo qué opción eligió y si llenó
  *   los campos.
  */
@@ -41,14 +44,16 @@
     o.landing = location.pathname; o.t = Date.now();
     return o;
   }
+  /* sin aceptar, el origen vive solo en la memoria de esta página */
+  var origenMemoria = null;
   function origen() {
     var guardado = null;
-    try { guardado = JSON.parse(leer(CLAVE_ORIGEN) || leer(CLAVE_ORIGEN, sessionStorage) || 'null'); } catch (e) { guardado = null; }
-    if (guardado && Date.now() - guardado.t > 30 * 864e5) guardado = null;
-    if (!guardado) {
-      guardado = origenActual();
-      if (guardado) guardar(CLAVE_ORIGEN, JSON.stringify(guardado), acepto() ? localStorage : sessionStorage);
+    if (acepto()) {
+      try { guardado = JSON.parse(leer(CLAVE_ORIGEN) || 'null'); } catch (e) { guardado = null; }
+      if (guardado && Date.now() - guardado.t > 30 * 864e5) guardado = null;
     }
+    if (!guardado) guardado = origenMemoria || (origenMemoria = origenActual());
+    if (guardado && acepto() && !leer(CLAVE_ORIGEN)) guardar(CLAVE_ORIGEN, JSON.stringify(guardado));
     return guardado || {};
   }
   function propsOrigen() {
@@ -77,16 +82,21 @@
     if (alCargar) s.onload = alCargar;
     document.head.appendChild(s);
   }
+  var comun = { 'data-website-id': INSIGHTFY_SITE, 'data-host': '/_i', 'data-domains': 'terreno.todocdmx.com', 'data-do-not-track': 'true' };
   function arrancarInsightfy() {
     if (noRastrear) return;
-    var comun = { 'data-website-id': INSIGHTFY_SITE, 'data-host': '/_i', 'data-domains': 'terreno.todocdmx.com', 'data-do-not-track': 'true' };
-    cargarScript('/_i/t.js', comun, function () {
+    cargarScript('/_i/t.js', Object.assign({ 'data-anonymous': acepto() ? 'false' : 'true' }, comun), function () {
+      if (w.insightfy && w.insightfy.consent) w.insightfy.consent(acepto());
       while (cola.length && w.insightfy) { var e = cola.shift(); w.insightfy.track(e[0], e[1]); }
     });
-    /* el grabador entra al primer gesto (o a los 6 s) para no frenar la carga */
-    var listo = false;
+    arrancarGrabador();
+  }
+  /* la grabación, solo con aceptación: entra al primer gesto (o a los 6 s) para no frenar la carga */
+  var grabadorListo = false;
+  function arrancarGrabador() {
+    if (grabadorListo || !acepto()) return;
     function grabador() {
-      if (listo) return; listo = true;
+      if (grabadorListo) return; grabadorListo = true;
       ['pointerdown', 'scroll', 'keydown'].forEach(function (ev) { removeEventListener(ev, grabador); });
       /* la grabación tapa todo el texto y lo que se escribe (el aviso de privacidad lo promete) */
       cargarScript('/_i/r.js', Object.assign({ 'data-mask-text': 'true' }, comun));
@@ -95,12 +105,15 @@
     setTimeout(grabador, 6000);
   }
 
-  /* ---------- Google Tag Manager (solo con consentimiento) ---------- */
+  /* ---------- Google Tag Manager (modo de consentimiento; nada con GPC/DNT) ---------- */
   var gtmCargado = false;
+  function concederGoogle() {
+    if (acepto()) gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+  }
   function cargarGTM() {
-    if (gtmCargado || !acepto()) return;
+    if (gtmCargado || noRastrear) return;
     gtmCargado = true;
-    gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+    concederGoogle();
     w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     cargarScript('https://www.googletagmanager.com/gtm.js?id=' + GTM_ID);
   }
@@ -116,10 +129,11 @@
     props = props || {};
     var conOrigen = Object.assign({}, props, propsOrigen());
     insightfy(nombre, conOrigen);
-    if (!acepto()) return;
+    if (noRastrear) return;
+    /* sin aceptar, GA4 lo recibe como ping sin cookies y Meta no corre (consentimiento en GTM) */
     var eventId = idEvento();
     w.dataLayer.push(Object.assign({ event: nombre, event_id: eventId, meta_event: meta || '' }, conOrigen));
-    if (meta && w.fetch) {
+    if (meta && acepto() && w.fetch) {
       /* API de conversiones (servidor de Vercel): mismo event_id que el píxel para no contar doble */
       var cuerpo = JSON.stringify({ event_name: meta, event_id: eventId, url: location.href, fbp: cookie('_fbp'), fbc: cookie('_fbc'), props: props });
       try { fetch('/api/meta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: cuerpo, keepalive: true }).catch(function () {}); } catch (e) { /* nada */ }
@@ -133,7 +147,7 @@
       b.addEventListener('click', w.lcCambiarConsentimiento);
     });
     var estado = document.getElementById('estado-consentimiento');
-    if (estado) estado.textContent = noRastrear ? 'Tu navegador pide no ser rastreado: no medimos nada.' : (leer(CLAVE) === 'si' ? 'Aceptaste Google Analytics y el píxel de Meta.' : (leer(CLAVE) === 'no' ? 'Rechazaste Google Analytics y el píxel de Meta.' : 'Todavía no eliges.'));
+    if (estado) estado.textContent = noRastrear ? 'Tu navegador pide no ser rastreado: no medimos nada.' : (leer(CLAVE) === 'si' ? 'Aceptaste la medición completa: Google Analytics, el píxel de Meta y la grabación.' : (leer(CLAVE) === 'no' ? 'Rechazaste la medición completa: solo contamos tu visita de forma anónima.' : 'Todavía no eliges.'));
     var caja = document.getElementById('consentimiento');
     if (!caja) return;
     if (noRastrear || leer(CLAVE)) { caja.hidden = true; return; }
@@ -145,8 +159,10 @@
       guardar(CLAVE, si ? 'si' : 'no');
       caja.hidden = true;
       if (si) {
-        var o = leer(CLAVE_ORIGEN, sessionStorage); if (o) guardar(CLAVE_ORIGEN, o);
-        cargarGTM();
+        origen();
+        concederGoogle();
+        if (w.insightfy && w.insightfy.consent) w.insightfy.consent(true);
+        arrancarGrabador();
       }
       insightfy('consentimiento', { decision: si ? 'acepta' : 'rechaza' });
     });
@@ -231,7 +247,7 @@
     var marcas = [25, 50, 75, 90], hechas = {};
     addEventListener('scroll', function () {
       var alto = document.documentElement.scrollHeight - innerHeight;
-      if (alto <= 0 || !acepto()) return;
+      if (alto <= 0 || noRastrear) return;
       var pct = (scrollY / alto) * 100;
       marcas.forEach(function (m) { if (pct >= m && !hechas[m]) { hechas[m] = true; w.dataLayer.push({ event: 'scroll_depth', percent: m }); } });
     }, { passive: true });
