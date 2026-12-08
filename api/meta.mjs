@@ -2,6 +2,8 @@
 // El navegador llama aquí solo si la persona aceptó la medición; manda el mismo event_id que el píxel
 // para que Meta no cuente doble. No recibe ni manda nombre, teléfono ni correo: solo IP, navegador,
 // cookies del píxel (_fbp/_fbc) y la URL. Sin META_PIXEL_ID y META_CAPI_TOKEN en Vercel no hace nada.
+import { reportar } from './_rabbit.mjs';
+
 const PERMITIDOS = new Set(['Contact', 'Lead', 'ViewContent']);
 const ORIGEN = 'https://terreno.todocdmx.com';
 
@@ -36,8 +38,10 @@ export default async function handler(req, res) {
     const r = await fetch(`https://graph.facebook.com/v21.0/${pixel}/events?access_token=${encodeURIComponent(token)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(4000),
     });
+    if (!r.ok) await reportar({ tipo: 'MetaCapiError', mensaje: `Meta respondió ${r.status} a ${b.event_name}`, url, lado: 'servidor' });
     return res.status(r.ok ? 204 : 502).end();
-  } catch {
+  } catch (e) {
+    await reportar({ tipo: (e && e.name) || 'Error', mensaje: `API de conversiones: ${(e && e.message) || e}`, pila: e && e.stack, url, lado: 'servidor' });
     return res.status(502).end();
   }
 }
