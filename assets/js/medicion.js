@@ -3,11 +3,12 @@
  * Con GPC o Do Not Track no se carga nada ni se muestra el aviso. Si no:
  * - Sin aceptar: Insightfy cuenta la visita en modo anónimo (data-anonymous): visitas, clics con su
  *   posición, hasta dónde se baja, errores, tiempos de carga y de dónde llegó, sin cookies ni nada
- *   guardado en el navegador; el servidor recorta la IP y el visitante cambia cada día. Google Tag
- *   Manager carga con todo negado (modo de consentimiento): GA4 manda solo pings sin cookies y las
- *   etiquetas de Meta no corren (exigen ad_storage en GTM). Sin grabación ni API de conversiones.
+ *   guardado en el navegador; el servidor recorta la IP y el visitante cambia cada día. No se pide
+ *   nada a Google ni a Meta (ni Tag Manager, ni GA4, ni el píxel, ni fuentes). Sin grabación ni API
+ *   de conversiones.
  * - Aceptando: Insightfy completo con grabación (texto tapado), GA4 con cookies, píxel de Meta y API
- *   de conversiones; el origen de la visita se guarda 30 días.
+ *   de conversiones; el origen de la visita se guarda 30 días. Tag Manager se carga en ese momento
+ *   (al dar «Aceptar» o al volver con la aceptación guardada), nunca antes.
  * - Ningún evento lleva lo que la persona escribe en el formulario: solo qué opción eligió y si llenó
  *   los campos.
  */
@@ -105,13 +106,13 @@
     setTimeout(grabador, 6000);
   }
 
-  /* ---------- Google Tag Manager (modo de consentimiento; nada con GPC/DNT) ---------- */
+  /* ---------- Google Tag Manager: solo con aceptación (nada con GPC/DNT) ---------- */
   var gtmCargado = false;
   function concederGoogle() {
     if (acepto()) gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
   }
   function cargarGTM() {
-    if (gtmCargado || noRastrear) return;
+    if (gtmCargado || !acepto()) return;
     gtmCargado = true;
     concederGoogle();
     w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
@@ -130,10 +131,11 @@
     var conOrigen = Object.assign({}, props, propsOrigen());
     insightfy(nombre, conOrigen);
     if (noRastrear) return;
-    /* sin aceptar, GA4 lo recibe como ping sin cookies y Meta no corre (consentimiento en GTM) */
+    /* sin aceptar no va nada a Google ni a Meta: GTM no está cargado y el dataLayer no se llena */
+    if (!acepto()) return;
     var eventId = idEvento();
     w.dataLayer.push(Object.assign({ event: nombre, event_id: eventId, meta_event: meta || '' }, conOrigen));
-    if (meta && acepto() && w.fetch) {
+    if (meta && w.fetch) {
       /* API de conversiones (servidor de Vercel): mismo event_id que el píxel para no contar doble */
       var cuerpo = JSON.stringify({ event_name: meta, event_id: eventId, url: location.href, fbp: cookie('_fbp'), fbc: cookie('_fbc'), props: props });
       try { fetch('/api/meta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: cuerpo, keepalive: true }).catch(function () {}); } catch (e) { /* nada */ }
@@ -160,7 +162,7 @@
       caja.hidden = true;
       if (si) {
         origen();
-        concederGoogle();
+        cargarGTM();
         if (w.insightfy && w.insightfy.consent) w.insightfy.consent(true);
         arrancarGrabador();
       }
@@ -247,7 +249,7 @@
     var marcas = [25, 50, 75, 90], hechas = {};
     addEventListener('scroll', function () {
       var alto = document.documentElement.scrollHeight - innerHeight;
-      if (alto <= 0 || noRastrear) return;
+      if (alto <= 0 || !acepto()) return;
       var pct = (scrollY / alto) * 100;
       marcas.forEach(function (m) { if (pct >= m && !hechas[m]) { hechas[m] = true; w.dataLayer.push({ event: 'scroll_depth', percent: m }); } });
     }, { passive: true });
